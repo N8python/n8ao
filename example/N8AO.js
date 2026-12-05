@@ -2093,6 +2093,9 @@ class $87431ee93b037844$export$2489f9981ab0fa82 extends (0, $5Whe3$Pass1) {
                 }
             },
             depthWrite: false,
+            // A full-screen copy. Its depth of 0 is the far plane of a reversed depth buffer,
+            // where it would fail the test against a target whose depth was never cleared.
+            depthTest: false,
             vertexShader: `
             varying vec2 vUv;
             void main() {

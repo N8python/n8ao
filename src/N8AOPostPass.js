@@ -195,6 +195,9 @@ class N8AOPostPass extends Pass {
                 }
             },
             depthWrite: false,
+            // A full-screen copy. Its depth of 0 is the far plane of a reversed depth buffer,
+            // where it would fail the test against a target whose depth was never cleared.
+            depthTest: false,
             vertexShader: `
             varying vec2 vUv;
             void main() {

@@ -102,9 +102,14 @@ class DepthMipAtlas {
         this.quad.render(renderer);
     }
 
-    dispose() {
+    // Frees the atlas texture. The next update() builds it again.
+    releaseTarget() {
         this.target?.dispose();
         this.target = null;
+    }
+
+    dispose() {
+        this.releaseTarget();
         this.quad.dispose();
     }
 }

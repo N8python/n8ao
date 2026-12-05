@@ -158,9 +158,13 @@ class $92ca7181966e8293$export$1758a4e1ca12274d {
         renderer.setRenderTarget(this.target);
         this.quad.render(renderer);
     }
-    dispose() {
+    // Frees the atlas texture. The next update() builds it again.
+    releaseTarget() {
         this.target?.dispose();
         this.target = null;
+    }
+    dispose() {
+        this.releaseTarget();
         this.quad.dispose();
     }
 }
@@ -1998,7 +2002,8 @@ class $87431ee93b037844$export$2489f9981ab0fa82 extends (0, $5Whe3$Pass1) {
          * halfRes: boolean,
          * depthAwareUpsampling: boolean, // always on; kept for compatibility
          * colorMultiply: boolean,
-         * neuralDenoise: boolean
+         * neuralDenoise: boolean,
+         * depthMips: boolean
          * }
          */ this.autosetGamma = true;
         this.configuration = new Proxy({
@@ -2022,7 +2027,8 @@ class $87431ee93b037844$export$2489f9981ab0fa82 extends (0, $5Whe3$Pass1) {
             colorMultiply: true,
             transparencyAware: false,
             accumulate: false,
-            neuralDenoise: false
+            neuralDenoise: false,
+            depthMips: true
         }, {
             set: (target, propName, value)=>{
                 if (propName === "depthAwareUpsampling") {
@@ -2071,7 +2077,8 @@ class $87431ee93b037844$export$2489f9981ab0fa82 extends (0, $5Whe3$Pass1) {
                 return true;
             }
         });
-        // Far AO samples read coarser depth when float render targets are available.
+        // Whether far AO samples read coarser depth: configuration.depthMips is on and float
+        // render targets are available. Checked on every render.
         this.depthMipsSupported = true;
         this.depthMipAtlas = new (0, $92ca7181966e8293$export$1758a4e1ca12274d)();
         /** @type {THREE.Vector3[]} */ this.samples = [];
@@ -2480,10 +2487,14 @@ class $87431ee93b037844$export$2489f9981ab0fa82 extends (0, $5Whe3$Pass1) {
             this.configureEffectCompositer(this.configuration.depthBufferType, this.camera.isOrthographicCamera);
             if (this.configuration.halfRes) this.configureDepthDownsample();
         }
-        const depthMipsSupported = renderer.extensions.has("EXT_color_buffer_float");
+        const depthMipsSupported = Boolean(this.configuration.depthMips) && renderer.extensions.has("EXT_color_buffer_float");
         if (this.depthMipsSupported !== depthMipsSupported) {
             this.depthMipsSupported = depthMipsSupported;
             this.configureAOPass(this.configuration.depthBufferType, this.camera.isOrthographicCamera);
+            if (!depthMipsSupported) {
+                this.effectShaderQuad.material.uniforms["depthMipAtlas"].value = null;
+                this.depthMipAtlas.releaseTarget();
+            }
         }
         this.detectTransparency();
         if (inputBuffer.texture.type !== this.outputTargetInternal.texture.type || inputBuffer.texture.format !== this.outputTargetInternal.texture.format) {
@@ -2816,7 +2827,8 @@ class $05f6997e4b65da14$export$2d57db20b5eb5e0a extends (0, $5Whe3$Pass) {
          * depthAwareUpsampling: boolean, // always on; kept for compatibility
          * autoRenderBeauty: boolean
          * colorMultiply: boolean,
-         * neuralDenoise: boolean
+         * neuralDenoise: boolean,
+         * depthMips: boolean
          * }
          */ this.configuration = new Proxy({
             aoSamples: 16,
@@ -2841,7 +2853,8 @@ class $05f6997e4b65da14$export$2d57db20b5eb5e0a extends (0, $5Whe3$Pass) {
             transparencyAware: false,
             stencil: false,
             accumulate: false,
-            neuralDenoise: false
+            neuralDenoise: false,
+            depthMips: true
         }, {
             set: (target, propName, value)=>{
                 if (propName === "depthAwareUpsampling") {
@@ -2905,7 +2918,8 @@ class $05f6997e4b65da14$export$2d57db20b5eb5e0a extends (0, $5Whe3$Pass) {
                 return true;
             }
         });
-        // Far AO samples read coarser depth when float render targets are available.
+        // Whether far AO samples read coarser depth: configuration.depthMips is on and float
+        // render targets are available. Checked on every render.
         this.depthMipsSupported = true;
         this.depthMipAtlas = new (0, $92ca7181966e8293$export$1758a4e1ca12274d)();
         /** @type {THREE.Vector3[]} */ this.samples = [];
@@ -3282,10 +3296,14 @@ class $05f6997e4b65da14$export$2d57db20b5eb5e0a extends (0, $5Whe3$Pass) {
             this.configureEffectCompositer(this.configuration.depthBufferType, this.camera.isOrthographicCamera);
             if (this.configuration.halfRes) this.configureDepthDownsample();
         }
-        const depthMipsSupported = renderer.extensions.has("EXT_color_buffer_float");
+        const depthMipsSupported = Boolean(this.configuration.depthMips) && renderer.extensions.has("EXT_color_buffer_float");
         if (this.depthMipsSupported !== depthMipsSupported) {
             this.depthMipsSupported = depthMipsSupported;
             this.configureAOPass(this.configuration.depthBufferType, this.camera.isOrthographicCamera);
+            if (!depthMipsSupported) {
+                this.effectShaderQuad.material.uniforms["depthMipAtlas"].value = null;
+                this.depthMipAtlas.releaseTarget();
+            }
         }
         this.detectTransparency();
         this.camera.updateMatrixWorld();

@@ -79,7 +79,8 @@ class N8AOPostPass extends Pass {
          * halfRes: boolean,
          * depthAwareUpsampling: boolean, // always on; kept for compatibility
          * colorMultiply: boolean,
-         * neuralDenoise: boolean
+         * neuralDenoise: boolean,
+         * depthMips: boolean
          * }
          */
         this.autosetGamma = true;
@@ -104,7 +105,8 @@ class N8AOPostPass extends Pass {
             colorMultiply: true,
             transparencyAware: false,
             accumulate: false,
-            neuralDenoise: false
+            neuralDenoise: false,
+            depthMips: true
         }, {
             set: (target, propName, value) => {
                 if (propName === 'depthAwareUpsampling') {
@@ -170,7 +172,8 @@ class N8AOPostPass extends Pass {
                 return true;
             }
         });
-        // Far AO samples read coarser depth when float render targets are available.
+        // Whether far AO samples read coarser depth: configuration.depthMips is on and float
+        // render targets are available. Checked on every render.
         this.depthMipsSupported = true;
         this.depthMipAtlas = new DepthMipAtlas();
         /** @type {THREE.Vector3[]} */
@@ -667,10 +670,15 @@ class N8AOPostPass extends Pass {
                     this.configureDepthDownsample();
                 }
             }
-            const depthMipsSupported = renderer.extensions.has('EXT_color_buffer_float');
+            const depthMipsSupported = Boolean(this.configuration.depthMips)
+                && renderer.extensions.has('EXT_color_buffer_float');
             if (this.depthMipsSupported !== depthMipsSupported) {
                 this.depthMipsSupported = depthMipsSupported;
                 this.configureAOPass(this.configuration.depthBufferType, this.camera.isOrthographicCamera);
+                if (!depthMipsSupported) {
+                    this.effectShaderQuad.material.uniforms["depthMipAtlas"].value = null;
+                    this.depthMipAtlas.releaseTarget();
+                }
             }
             this.detectTransparency();
             if (inputBuffer.texture.type !== this.outputTargetInternal.texture.type ||

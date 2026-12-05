@@ -96,7 +96,7 @@ Everything is set through `n8aopass.configuration`. The settings fall into four 
 | [Appearance](#appearance) | `aoRadius`, `distanceFalloff`, `intensity`, `color`, `screenSpaceRadius`, `colorMultiply`, `aoTones` | What the AO looks like |
 | [Quality and performance](#quality-and-performance) | `aoSamples`, `denoiseSamples`, `denoiseRadius`, `denoiseIterations`, `neuralDenoise`, `halfRes` (or a preset via `setQualityMode`) | How closely, and at what cost, each frame approximates that look |
 | [Accumulation](#accumulation) | `accumulate` | Refining the AO over several frames while the camera holds still |
-| [Integration and debugging](#integration-and-debugging) | `gammaCorrection`, `autoRenderBeauty`, `transparencyAware`, `stencil`, `depthBufferType`, `biasOffset`, `biasMultiplier`, `renderMode` | Fitting N8AO into your pipeline and fixing artifacts |
+| [Integration and debugging](#integration-and-debugging) | `gammaCorrection`, `autoRenderBeauty`, `transparencyAware`, `stencil`, `depthBufferType`, `biasOffset`, `biasMultiplier`, `depthMips`, `renderMode` | Fitting N8AO into your pipeline and fixing artifacts |
 
 `n8aopass.effectiveConfiguration` reports what the pass actually runs with: the denoiser and neural model in use, the denoise radius in screen pixels, and how half-resolution AO is upsampled.
 
@@ -334,6 +334,16 @@ The bias calculated by N8AO can sometimes be wrong and produce artifacts - contr
 In-shader, the bias will be calculated as `bias = biasOffset + biasMultiplier * bias`, where `bias` is calculated using heuristic.
 
 Only adjust these values if you are seeing artifacts in your AO effect and you know what you are doing.
+
+## Depth Mips
+
+AO samples far from their pixel read coarser copies of the depth buffer, kept in a small float texture that is rebuilt every frame. This makes the AO pass faster and changes its output very little. It is on by default wherever float render targets (`EXT_color_buffer_float`) are available. To turn it off, for example to rule it out when a device misbehaves:
+
+```js
+n8aopass.configuration.depthMips = false;
+```
+
+`n8aopass.effectiveConfiguration.depthMips` reports whether it is in use.
 
 ## Debug Mode
 

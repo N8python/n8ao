@@ -1,6 +1,6 @@
 {
     "name": "n8ao",
-    "version": "2.1.1",
+    "version": "2.1.2",
     "description": "An efficient and visually pleasing implementation of SSAO with an emphasis on temporal stability and artist control.",
     "main": "dist/N8AO.js",
     "scripts": {
@@ -13,7 +13,7 @@
         "url": "git+https://github.com/N8python/n8ao.git"
     },
     "author": "",
-    "license": "ISC",
+    "license": "CC0-1.0",
     "bugs": {
         "url": "https://github.com/N8python/n8ao/issues"
     },

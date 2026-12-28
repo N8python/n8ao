@@ -642,6 +642,21 @@ class N8AOPostPass extends Pass {
     setDepthTexture(depthTexture) {
         this.depthTexture = depthTexture;
     }
+    /**
+     * Frees the GPU resources the pass made.
+     */
+    dispose() {
+        // The base class frees the targets, textures and materials held as properties, but not the quads.
+        this.effectShaderQuad.dispose();
+        this.poissonBlurQuad.dispose();
+        this.effectCompositerQuad.dispose();
+        this.accumulationQuad.dispose();
+        this.copyQuad.dispose();
+        this.depthDownsampleQuad?.dispose();
+        this.depthCopyPass?.dispose();
+        this.depthMipAtlas.dispose();
+        super.dispose();
+    }
     firstFrame() {
         this.needsFrame = true;
     }

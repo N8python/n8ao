@@ -191,6 +191,7 @@ class N8AOPass extends Pass {
                     });
                     this.beautyRenderTarget.depthTexture = new THREE.DepthTexture(this.width, this.height, value ? THREE.UnsignedInt248Type : THREE.UnsignedIntType);
                     this.beautyRenderTarget.depthTexture.format = value ? THREE.DepthStencilFormat : THREE.DepthFormat;
+                    this._ownBeautyRenderTarget = this.beautyRenderTarget;
                 }
                 return true;
             }
@@ -216,6 +217,8 @@ class N8AOPass extends Pass {
         });
         this.beautyRenderTarget.depthTexture = new THREE.DepthTexture(this.width, this.height, THREE.UnsignedIntType);
         this.beautyRenderTarget.depthTexture.format = THREE.DepthFormat;
+        // The target the pass made itself. One assigned from outside is not the pass's to free.
+        this._ownBeautyRenderTarget = this.beautyRenderTarget;
         this.configureEffectCompositer(this.configuration.depthBufferType, this.camera.isOrthographicCamera);
         this.configureSampleDependentPasses();
         this.configureHalfResTargets();
@@ -631,6 +634,32 @@ class N8AOPass extends Pass {
             this.transparencyRenderTargetDWFalse.setSize(this.width, this.height);
             this.transparencyRenderTargetDWTrue.setSize(this.width, this.height);
         }
+    }
+    /**
+     * Frees the GPU resources the pass made. A render target assigned to beautyRenderTarget is kept.
+     */
+    dispose() {
+        this.effectShaderQuad.dispose();
+        this.poissonBlurQuad.dispose();
+        this.effectCompositerQuad.dispose();
+        this.accumulationQuad.dispose();
+        this.depthDownsampleQuad?.dispose();
+        this.depthCopyPass?.dispose();
+        this.depthMipAtlas.dispose();
+        // The quads hold only the denoise and compositer materials used last.
+        this.standardDenoiseMaterial.dispose();
+        this.neuralDenoiseMaterial?.dispose();
+        this.standardCompositerMaterial.dispose();
+        this.neuralCompositerMaterial?.dispose();
+        this._ownBeautyRenderTarget.dispose();
+        this.writeTargetInternal.dispose();
+        this.readTargetInternal.dispose();
+        this.accumulationRenderTarget.dispose();
+        this.depthDownsampleTarget?.dispose();
+        this.transparencyRenderTargetDWFalse?.dispose();
+        this.transparencyRenderTargetDWTrue?.dispose();
+        this.bluenoise.dispose();
+        super.dispose();
     }
     firstFrame() {
         this.needsFrame = true;

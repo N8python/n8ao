@@ -2468,6 +2468,20 @@ class $87431ee93b037844$export$2489f9981ab0fa82 extends (0, $5Whe3$Pass1) {
     setDepthTexture(depthTexture) {
         this.depthTexture = depthTexture;
     }
+    /**
+     * Frees the GPU resources the pass made.
+     */ dispose() {
+        // The base class frees the targets, textures and materials held as properties, but not the quads.
+        this.effectShaderQuad.dispose();
+        this.poissonBlurQuad.dispose();
+        this.effectCompositerQuad.dispose();
+        this.accumulationQuad.dispose();
+        this.copyQuad.dispose();
+        this.depthDownsampleQuad?.dispose();
+        this.depthCopyPass?.dispose();
+        this.depthMipAtlas.dispose();
+        super.dispose();
+    }
     firstFrame() {
         this.needsFrame = true;
     }
@@ -2914,6 +2928,7 @@ class $05f6997e4b65da14$export$2d57db20b5eb5e0a extends (0, $5Whe3$Pass) {
                     });
                     this.beautyRenderTarget.depthTexture = new $5Whe3$DepthTexture(this.width, this.height, value ? $5Whe3$UnsignedInt248Type : $5Whe3$UnsignedIntType);
                     this.beautyRenderTarget.depthTexture.format = value ? $5Whe3$DepthStencilFormat : $5Whe3$DepthFormat;
+                    this._ownBeautyRenderTarget = this.beautyRenderTarget;
                 }
                 return true;
             }
@@ -2937,6 +2952,8 @@ class $05f6997e4b65da14$export$2d57db20b5eb5e0a extends (0, $5Whe3$Pass) {
         });
         this.beautyRenderTarget.depthTexture = new $5Whe3$DepthTexture(this.width, this.height, $5Whe3$UnsignedIntType);
         this.beautyRenderTarget.depthTexture.format = $5Whe3$DepthFormat;
+        // The target the pass made itself. One assigned from outside is not the pass's to free.
+        this._ownBeautyRenderTarget = this.beautyRenderTarget;
         this.configureEffectCompositer(this.configuration.depthBufferType, this.camera.isOrthographicCamera);
         this.configureSampleDependentPasses();
         this.configureHalfResTargets();
@@ -3282,6 +3299,31 @@ class $05f6997e4b65da14$export$2d57db20b5eb5e0a extends (0, $5Whe3$Pass) {
             this.transparencyRenderTargetDWFalse.setSize(this.width, this.height);
             this.transparencyRenderTargetDWTrue.setSize(this.width, this.height);
         }
+    }
+    /**
+     * Frees the GPU resources the pass made. A render target assigned to beautyRenderTarget is kept.
+     */ dispose() {
+        this.effectShaderQuad.dispose();
+        this.poissonBlurQuad.dispose();
+        this.effectCompositerQuad.dispose();
+        this.accumulationQuad.dispose();
+        this.depthDownsampleQuad?.dispose();
+        this.depthCopyPass?.dispose();
+        this.depthMipAtlas.dispose();
+        // The quads hold only the denoise and compositer materials used last.
+        this.standardDenoiseMaterial.dispose();
+        this.neuralDenoiseMaterial?.dispose();
+        this.standardCompositerMaterial.dispose();
+        this.neuralCompositerMaterial?.dispose();
+        this._ownBeautyRenderTarget.dispose();
+        this.writeTargetInternal.dispose();
+        this.readTargetInternal.dispose();
+        this.accumulationRenderTarget.dispose();
+        this.depthDownsampleTarget?.dispose();
+        this.transparencyRenderTargetDWFalse?.dispose();
+        this.transparencyRenderTargetDWTrue?.dispose();
+        this.bluenoise.dispose();
+        super.dispose();
     }
     firstFrame() {
         this.needsFrame = true;

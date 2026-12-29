@@ -3,6 +3,7 @@
     "version": "2.1.2",
     "description": "An efficient and visually pleasing implementation of SSAO with an emphasis on temporal stability and artist control.",
     "main": "dist/N8AO.js",
+    "types": "types/index.d.ts",
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1",
         "build": "rm -rf .parcel-cache && parcel build src/N8AOPass.js && cp dist/N8AO.js example/N8AO.js && cp dist/N8AO.js.map example/N8AO.js.map && cp dist/N8AO.js example_postprocessing/N8AO.js && cp dist/N8AO.js.map example_postprocessing/N8AO.js.map",
@@ -19,7 +20,8 @@
     },
     "homepage": "https://github.com/N8python/n8ao#readme",
     "targets": {
-        "main": {}
+        "main": {},
+        "types": false
     },
     "peerDependencies": {
         "postprocessing": ">=6.30.0",
